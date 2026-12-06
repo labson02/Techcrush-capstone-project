@@ -1,0 +1,8 @@
+.env
+*.pem
+infra.env
+node_modules/
+*.log
+docker personal access.txt
+*token*
+*secret*

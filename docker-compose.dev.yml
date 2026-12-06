@@ -1,0 +1,13 @@
+# Local testing from a clean clone:
+#   cp .env.example .env
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# then open http://localhost
+services:
+  backend:
+    build:
+      context: ./backend
+      args: { GIT_SHA: dev, BUILD_TIME: local }
+  frontend:
+    build:
+      context: ./frontend
+      args: { GIT_SHA: dev, BUILD_TIME: local }

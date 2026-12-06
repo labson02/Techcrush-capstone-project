@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FormFlow</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1a1a2e; }
+    h1 { margin-bottom: .25rem; }
+    .versions { font-size: .85rem; color: #555; margin-bottom: 1.5rem; }
+    code { background: #eef; padding: 2px 6px; border-radius: 4px; }
+    form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: .5rem; }
+    button { padding: .5rem 1rem; cursor: pointer; }
+    li { padding: .25rem 0; }
+    #msg { color: #b00020; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <h1>FormFlow</h1>
+  <div class="versions">
+    Frontend <code id="fe">...</code> &nbsp; Backend <code id="be">...</code>
+  </div>
+  <form id="f">
+    <input id="name" placeholder="New form name" maxlength="100" required>
+    <button>Add form</button>
+  </form>
+  <div id="msg"></div>
+  <ul id="list"></ul>
+<script>
+  const $ = (id) => document.getElementById(id);
+  async function load() {
+    try {
+      $('fe').textContent = (await (await fetch('/version.json', { cache: 'no-store' })).json()).version;
+      $('be').textContent = (await (await fetch('/api/version', { cache: 'no-store' })).json()).version;
+      const forms = await (await fetch('/api/forms')).json();
+      $('list').replaceChildren(...forms.map((x) => { const li = document.createElement('li'); li.textContent = x.name; return li; }));
+      $('msg').textContent = '';
+    } catch (e) { $('msg').textContent = 'Could not reach the API.'; }
+  }
+  $('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const res = await fetch('/api/forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('name').value }) });
+    if (!res.ok) { $('msg').textContent = 'Save failed.'; return; }
+    $('name').value = '';
+    load();
+  });
+  load();
+</script>
+</body>
+</html>
