@@ -52,21 +52,26 @@ if ! docker compose pull; then
   exit 1
 fi
 
-docker compose up -d --remove-orphans
+UP_OK=1
+docker compose up -d --remove-orphans || UP_OK=0   # fails if a container is unhealthy at startup
 
-if healthy "$TAG"; then
+if [[ $UP_OK -eq 1 ]] && healthy "$TAG"; then
   log "OK     now-running=$TAG previous=$PREV"
   # Remove unused images older than 7 days; the previous version stays on disk for an instant rollback.
   docker image prune -af --filter "until=168h" >/dev/null 2>&1 || true
   exit 0
 fi
 
-log "FAILED to=$TAG reason=health-check-failed"
+if [[ $UP_OK -eq 1 ]]; then REASON="health-check-failed"; else REASON="container-unhealthy-at-startup"; fi
+log "FAILED to=$TAG reason=$REASON"
+docker compose ps || true
 docker compose logs --tail 40 backend || true
 if [[ "$PREV" != "none" && "$PREV" != "$TAG" ]]; then
   log "AUTO-ROLLBACK to=$PREV"
   set_tag "$PREV"
-  docker compose up -d --remove-orphans
+  docker compose up -d --remove-orphans || true
   if healthy "$PREV"; then log "OK     auto-rollback complete now-running=$PREV"; else log "CRITICAL rollback to $PREV is also unhealthy"; fi
+else
+  log "NO-ROLLBACK no earlier good version to return to (first deploy or same tag)"
 fi
 exit 1

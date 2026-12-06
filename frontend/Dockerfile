@@ -8,4 +8,4 @@ ARG BUILD_TIME=unknown
 RUN printf '{"service":"frontend","version":"%s","built_at":"%s"}\n' "$GIT_SHA" "$BUILD_TIME" > /usr/share/nginx/html/version.json
 
 EXPOSE 80
-HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -qO- http://localhost/version.json || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -qO- http://127.0.0.1/version.json || exit 1
