@@ -14,4 +14,5 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 \
   CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+#Health check uses 127.0.0.1 instead of localhost due to 
 CMD ["node", "server.js"]
